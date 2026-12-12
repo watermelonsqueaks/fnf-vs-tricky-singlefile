@@ -7,34 +7,199 @@
   <title>Friday Night Funkin': vs. Tricky</title>
   <base href="https://cdn.jsdelivr.net/gh/mll-enh/die@fe0e5b08118dacdefc79f2b1427b283be80a9447/tricky/">
   <link rel="shortcut icon" type="image/png" href="./favicon.png">
+
   <style>
-    html, body { margin:0; padding:0; width:100%; height:100%; overflow:hidden; background:#000; color:#fff; font-family:Arial, sans-serif; }
-    #openfl-content { background:#000; width:100%; height:100%; }
-    #loading-screen { position:fixed; inset:0; z-index:99999; display:flex; align-items:center; justify-content:center; background:radial-gradient(ellipse at center,#191919 0%,#050505 72%,#000 100%); transition:opacity .35s ease; }
-    #loading-card { width:min(440px, calc(100vw - 44px)); box-sizing:border-box; text-align:center; padding:28px 24px; border:1px solid #444; border-radius:14px; background:rgba(12,12,12,.94); box-shadow:0 12px 50px #000; }
-    #loading-title { font-size:22px; font-weight:800; letter-spacing:.4px; margin-bottom:10px; }
-    #loading-status { color:#ddd; font-size:14px; min-height:20px; line-height:1.45; }
-    #loading-track { height:7px; margin:20px 0 12px; background:#333; border-radius:20px; overflow:hidden; }
-    #loading-bar { height:100%; width:28%; border-radius:20px; background:#f33; animation:loadmove 1.25s ease-in-out infinite alternate; }
-    #loading-hint { color:#888; font-size:12px; line-height:1.5; }
-    @keyframes loadmove { from { transform:translateX(-30%); } to { transform:translateX(270%); } }
-    #error-panel { display:none; position:fixed; z-index:100000; inset:0; overflow:auto; box-sizing:border-box; padding:22px; background:rgba(0,0,0,.96); }
-    #error-card { max-width:760px; margin:4vh auto; padding:22px; border:1px solid #a33; border-radius:12px; background:#171010; }
-    #error-title { color:#ff7777; font-size:22px; font-weight:bold; margin-bottom:8px; }
-    #error-summary { line-height:1.5; color:#eee; }
-    #error-list { white-space:pre-wrap; overflow-wrap:anywhere; max-height:42vh; overflow:auto; padding:12px; background:#080808; border:1px solid #444; border-radius:7px; color:#ffb9b9; font:12px/1.45 monospace; }
-    .actions { display:flex; flex-wrap:wrap; gap:9px; margin-top:14px; }
-    button { border:0; border-radius:7px; padding:10px 14px; background:#b22; color:white; font-weight:bold; cursor:pointer; }
-    button.secondary { background:#444; }
-    #diagnostic-note { color:#aaa; font-size:12px; margin-top:12px; line-height:1.5; }
-    @font-face { font-family:"Tahoma Negreta"; src:url("assets/clown/images/tahoma-bold.woff") format("woff"),url("assets/clown/images/tahoma-bold.ttf") format("truetype"); font-weight:normal; font-style:normal; }
-    @font-face { font-family:"Impact"; src:url("assets/fonts/impact.woff") format("woff"),url("assets/fonts/impact.ttf") format("truetype"); font-weight:normal; font-style:normal; }
-    @font-face { font-family:"Pixel Arial 11 Bold"; src:url("assets/fonts/pixel.woff") format("woff"),url("assets/fonts/pixel.otf") format("opentype"); font-weight:normal; font-style:normal; }
-    @font-face { font-family:"VCR OSD Mono"; src:url("assets/fonts/vcr.woff") format("woff"),url("assets/fonts/vcr.ttf") format("truetype"); font-weight:normal; font-style:normal; }
-    @font-face { font-family:"Nokia Cellphone FC Small"; src:url("flixel/fonts/nokiafc22.woff") format("woff"),url("flixel/fonts/nokiafc22.ttf") format("truetype"); font-weight:normal; font-style:normal; }
-    @font-face { font-family:"Monsterrat"; src:url("flixel/fonts/monsterrat.woff") format("woff"),url("flixel/fonts/monsterrat.ttf") format("truetype"); font-weight:normal; font-style:normal; }
+    html, body {
+      margin:0;
+      padding:0;
+      width:100%;
+      height:100%;
+      overflow:hidden;
+      background:#000;
+      color:#fff;
+      font-family:Arial,sans-serif;
+    }
+
+    #openfl-content {
+      background:#000;
+      width:100%;
+      height:100%;
+    }
+
+    #loading-screen {
+      position:fixed;
+      inset:0;
+      z-index:99999;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      background:radial-gradient(ellipse at center,#191919 0%,#050505 72%,#000 100%);
+      transition:opacity .35s ease;
+    }
+
+    #loading-card {
+      width:min(440px,calc(100vw - 44px));
+      box-sizing:border-box;
+      text-align:center;
+      padding:28px 24px;
+      border:1px solid #444;
+      border-radius:14px;
+      background:rgba(12,12,12,.94);
+      box-shadow:0 12px 50px #000;
+    }
+
+    #loading-title {
+      font-size:22px;
+      font-weight:800;
+      letter-spacing:.4px;
+      margin-bottom:10px;
+    }
+
+    #loading-status {
+      color:#ddd;
+      font-size:14px;
+      min-height:20px;
+      line-height:1.45;
+    }
+
+    #loading-track {
+      height:7px;
+      margin:20px 0 12px;
+      background:#333;
+      border-radius:20px;
+      overflow:hidden;
+    }
+
+    #loading-bar {
+      height:100%;
+      width:28%;
+      border-radius:20px;
+      background:#f33;
+      animation:loadmove 1.25s ease-in-out infinite alternate;
+    }
+
+    #loading-hint {
+      color:#888;
+      font-size:12px;
+      line-height:1.5;
+    }
+
+    @keyframes loadmove {
+      from { transform:translateX(-30%); }
+      to { transform:translateX(270%); }
+    }
+
+    #error-panel {
+      display:none;
+      position:fixed;
+      z-index:100000;
+      inset:0;
+      overflow:auto;
+      box-sizing:border-box;
+      padding:22px;
+      background:rgba(0,0,0,.96);
+    }
+
+    #error-card {
+      max-width:760px;
+      margin:4vh auto;
+      padding:22px;
+      border:1px solid #a33;
+      border-radius:12px;
+      background:#171010;
+    }
+
+    #error-title {
+      color:#ff7777;
+      font-size:22px;
+      font-weight:bold;
+      margin-bottom:8px;
+    }
+
+    #error-summary {
+      line-height:1.5;
+      color:#eee;
+    }
+
+    #error-list {
+      white-space:pre-wrap;
+      overflow-wrap:anywhere;
+      max-height:42vh;
+      overflow:auto;
+      padding:12px;
+      background:#080808;
+      border:1px solid #444;
+      border-radius:7px;
+      color:#ffb9b9;
+      font:12px/1.45 monospace;
+    }
+
+    .actions {
+      display:flex;
+      flex-wrap:wrap;
+      gap:9px;
+      margin-top:14px;
+    }
+
+    button {
+      border:0;
+      border-radius:7px;
+      padding:10px 14px;
+      background:#b22;
+      color:white;
+      font-weight:bold;
+      cursor:pointer;
+    }
+
+    button.secondary {
+      background:#444;
+    }
+
+    #diagnostic-note {
+      color:#aaa;
+      font-size:12px;
+      margin-top:12px;
+      line-height:1.5;
+    }
+
+    @font-face {
+      font-family:"Tahoma Negreta";
+      src:url("assets/clown/images/tahoma-bold.woff") format("woff"),
+          url("assets/clown/images/tahoma-bold.ttf") format("truetype");
+    }
+
+    @font-face {
+      font-family:"Impact";
+      src:url("assets/fonts/impact.woff") format("woff"),
+          url("assets/fonts/impact.ttf") format("truetype");
+    }
+
+    @font-face {
+      font-family:"Pixel Arial 11 Bold";
+      src:url("assets/fonts/pixel.woff") format("woff"),
+          url("assets/fonts/pixel.otf") format("opentype");
+    }
+
+    @font-face {
+      font-family:"VCR OSD Mono";
+      src:url("assets/fonts/vcr.woff") format("woff"),
+          url("assets/fonts/vcr.ttf") format("truetype");
+    }
+
+    @font-face {
+      font-family:"Nokia Cellphone FC Small";
+      src:url("flixel/fonts/nokiafc22.woff") format("woff"),
+          url("flixel/fonts/nokiafc22.ttf") format("truetype");
+    }
+
+    @font-face {
+      font-family:"Monsterrat";
+      src:url("flixel/fonts/monsterrat.woff") format("woff"),
+          url("flixel/fonts/monsterrat.ttf") format("truetype");
+    }
   </style>
 </head>
+
 <body>
   <div id="openfl-content"></div>
 
@@ -57,7 +222,7 @@
       </div>
       <h3>Detected errors</h3>
       <div id="error-list">No details collected.</div>
-      <div id="diagnostic-note">Categories: SCRIPT = game JavaScript failed; RESOURCE = a game file could not load; WEBGL = browser graphics support problem; RUNTIME = an exception inside the game; STARTUP = the game did not finish initializing.</div>
+      <div id="diagnostic-note">Categories: SCRIPT = game JavaScript failed; RESOURCE = a game file could not load; WEBGL = browser graphics support problem; RUNTIME = an exception inside the game.</div>
     </div>
   </div>
 
@@ -82,14 +247,18 @@
       console.error(line);
     }
 
+    // Startup and transition errors never open the error panel.
     function showError(type, message) {
       record(type, message);
 
-      // Do not show an error panel during the game-start transition.
-      if (transitionInProgress) return;
+      if (
+        type === 'STARTUP' ||
+        transitionInProgress ||
+        gameStarted
+      ) return;
 
       panel.style.display = 'block';
-      status.textContent = 'Startup problem detected.';
+      status.textContent = 'Download or script error detected.';
     }
 
     function setStatus(message) {
@@ -119,7 +288,7 @@
 
     window.addEventListener('touchmove', event => event.preventDefault(), { passive:false });
 
-    // Check WebGL availability.
+    // WebGL detection.
     let webglAvailable = false;
 
     try {
@@ -134,10 +303,10 @@
     }
 
     if (!webglAvailable) {
-      record('WEBGL', 'WebGL is unavailable or disabled in this browser. ChromeOS policy, hardware acceleration, or graphics drivers may be responsible.');
+      record('WEBGL', 'WebGL is unavailable or disabled in this browser.');
     }
 
-    // Explain failed network requests.
+    // Network request diagnostics.
     const originalOpen = XMLHttpRequest.prototype.open;
     const originalSend = XMLHttpRequest.prototype.send;
 
@@ -182,7 +351,7 @@
 
     window.addEventListener('pageshow', () => resumeGame('pageshow'));
 
-    // Gamaverse / Skip Ad temporary-tab recovery.
+    // Gamaverse / Skip Ad recovery.
     let adTabRecoveryUsed = false;
 
     function isSkipAdControl(target) {
@@ -206,9 +375,7 @@
           /gamaverse/i.test(label) ||
           /skip\s*(the\s*)?(ad|advertisement)/i.test(label) ||
           /(ad|advertisement)\s*skip/i.test(label)
-        ) {
-          return true;
-        }
+        ) return true;
       }
 
       return false;
@@ -217,7 +384,6 @@
     document.addEventListener('click', (event) => {
       if (adTabRecoveryUsed || !gameStarted || !isSkipAdControl(event.target)) return;
 
-      // Open synchronously inside the click to avoid popup blocking.
       let temporaryTab = null;
 
       try {
@@ -229,7 +395,7 @@
         return;
       }
 
-      // Give the temporary tab its own black screen and glowing message.
+      // Black about:blank screen with glowing white message.
       try {
         temporaryTab.document.open();
         temporaryTab.document.write(`
@@ -251,30 +417,20 @@
                 display:flex;
                 align-items:center;
                 justify-content:center;
-                font-family:Arial, sans-serif;
+                font-family:Arial,sans-serif;
               }
               .message {
                 color:#fff;
-                font-size:clamp(20px, 4vw, 32px);
+                font-size:clamp(20px,4vw,32px);
                 font-weight:800;
                 letter-spacing:2px;
                 text-align:center;
-                text-shadow:
-                  0 0 5px #fff,
-                  0 0 12px #fff,
-                  0 0 25px #fff,
-                  0 0 45px rgba(255,255,255,.8);
+                text-shadow:0 0 5px #fff,0 0 12px #fff,0 0 25px #fff,0 0 45px rgba(255,255,255,.8);
                 animation:glow 1.6s ease-in-out infinite alternate;
               }
               @keyframes glow {
-                from {
-                  opacity:.75;
-                  text-shadow:0 0 5px #fff, 0 0 12px #fff, 0 0 20px #fff;
-                }
-                to {
-                  opacity:1;
-                  text-shadow:0 0 8px #fff, 0 0 20px #fff, 0 0 38px #fff;
-                }
+                from { opacity:.75; }
+                to { opacity:1; }
               }
             </style>
           </head>
@@ -302,7 +458,6 @@
 
           resumeGame('temporary about:blank tab recovery');
         }, 180);
-
       }, 500);
 
     }, true);
@@ -320,13 +475,11 @@
 
         setStatus('Game engine started. Finishing startup…');
 
-        // Ignore transient startup errors while OpenFL finishes switching
-        // from its loading screen to the actual game.
+        // Ignore runtime errors during the transition.
         setTimeout(() => {
           transitionInProgress = false;
         }, 5000);
 
-        // Give the first frame time to paint, then remove the overlay.
         requestAnimationFrame(() => requestAnimationFrame(() => {
           setTimeout(() => {
             if (panel.style.display !== 'block') {
@@ -351,7 +504,7 @@
       setStatus('Game script loaded. Starting OpenFL / Lime…');
 
       if (typeof window.lime === 'undefined' || typeof window.lime.embed !== 'function') {
-        showError('SCRIPT', 'Vs. Tricky.js loaded, but lime.embed is missing. The game loader may be incomplete or incompatible.');
+        showError('SCRIPT', 'Vs. Tricky.js loaded, but lime.embed is missing.');
         return;
       }
 
@@ -369,9 +522,10 @@
 
         checkCanvas();
 
+        // No startup error panel. Just keep showing the loading screen.
         startupTimer = setTimeout(() => {
           if (!gameStarted) {
-            showError('STARTUP', 'The game script loaded, but OpenFL did not create a working canvas within 45 seconds. Check WebGL and failed resource requests above.');
+            setStatus('Still loading… Please wait.');
           }
         }, 45000);
 
@@ -381,7 +535,7 @@
     };
 
     gameScript.onerror = () => {
-      showError('SCRIPT / RESOURCE', 'Could not download Vs. Tricky.js from the configured game repository. Check whether the CDN is blocked or unavailable.');
+      showError('SCRIPT / RESOURCE', 'Could not download Vs. Tricky.js. Check whether the CDN is blocked or unavailable.');
     };
 
     document.head.appendChild(gameScript);
