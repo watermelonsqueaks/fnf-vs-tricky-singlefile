@@ -1,0 +1,411 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta id="viewport" name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <meta name="color-scheme" content="dark">
+  <title>Friday Night Funkin': vs. Tricky</title>
+  <base href="https://cdn.jsdelivr.net/gh/mll-enh/die@fe0e5b08118dacdefc79f2b1427b283be80a9447/tricky/">
+  <link rel="shortcut icon" type="image/png" href="./favicon.png">
+  <style>
+    html, body { margin:0; padding:0; width:100%; height:100%; overflow:hidden; background:#000; color:#fff; font-family:Arial, sans-serif; }
+    #openfl-content { background:#000; width:100%; height:100%; }
+    #loading-screen { position:fixed; inset:0; z-index:99999; display:flex; align-items:center; justify-content:center; background:radial-gradient(ellipse at center,#191919 0%,#050505 72%,#000 100%); transition:opacity .35s ease; }
+    #loading-card { width:min(440px, calc(100vw - 44px)); box-sizing:border-box; text-align:center; padding:28px 24px; border:1px solid #444; border-radius:14px; background:rgba(12,12,12,.94); box-shadow:0 12px 50px #000; }
+    #loading-title { font-size:22px; font-weight:800; letter-spacing:.4px; margin-bottom:10px; }
+    #loading-status { color:#ddd; font-size:14px; min-height:20px; line-height:1.45; }
+    #loading-track { height:7px; margin:20px 0 12px; background:#333; border-radius:20px; overflow:hidden; }
+    #loading-bar { height:100%; width:28%; border-radius:20px; background:#f33; animation:loadmove 1.25s ease-in-out infinite alternate; }
+    #loading-hint { color:#888; font-size:12px; line-height:1.5; }
+    @keyframes loadmove { from { transform:translateX(-30%); } to { transform:translateX(270%); } }
+    #error-panel { display:none; position:fixed; z-index:100000; inset:0; overflow:auto; box-sizing:border-box; padding:22px; background:rgba(0,0,0,.96); }
+    #error-card { max-width:760px; margin:4vh auto; padding:22px; border:1px solid #a33; border-radius:12px; background:#171010; }
+    #error-title { color:#ff7777; font-size:22px; font-weight:bold; margin-bottom:8px; }
+    #error-summary { line-height:1.5; color:#eee; }
+    #error-list { white-space:pre-wrap; overflow-wrap:anywhere; max-height:42vh; overflow:auto; padding:12px; background:#080808; border:1px solid #444; border-radius:7px; color:#ffb9b9; font:12px/1.45 monospace; }
+    .actions { display:flex; flex-wrap:wrap; gap:9px; margin-top:14px; }
+    button { border:0; border-radius:7px; padding:10px 14px; background:#b22; color:white; font-weight:bold; cursor:pointer; }
+    button.secondary { background:#444; }
+    #diagnostic-note { color:#aaa; font-size:12px; margin-top:12px; line-height:1.5; }
+    @font-face { font-family:"Tahoma Negreta"; src:url("assets/clown/images/tahoma-bold.woff") format("woff"),url("assets/clown/images/tahoma-bold.ttf") format("truetype"); font-weight:normal; font-style:normal; }
+    @font-face { font-family:"Impact"; src:url("assets/fonts/impact.woff") format("woff"),url("assets/fonts/impact.ttf") format("truetype"); font-weight:normal; font-style:normal; }
+    @font-face { font-family:"Pixel Arial 11 Bold"; src:url("assets/fonts/pixel.woff") format("woff"),url("assets/fonts/pixel.otf") format("opentype"); font-weight:normal; font-style:normal; }
+    @font-face { font-family:"VCR OSD Mono"; src:url("assets/fonts/vcr.woff") format("woff"),url("assets/fonts/vcr.ttf") format("truetype"); font-weight:normal; font-style:normal; }
+    @font-face { font-family:"Nokia Cellphone FC Small"; src:url("flixel/fonts/nokiafc22.woff") format("woff"),url("flixel/fonts/nokiafc22.ttf") format("truetype"); font-weight:normal; font-style:normal; }
+    @font-face { font-family:"Monsterrat"; src:url("flixel/fonts/monsterrat.woff") format("woff"),url("flixel/fonts/monsterrat.ttf") format("truetype"); font-weight:normal; font-style:normal; }
+  </style>
+</head>
+<body>
+  <div id="openfl-content"></div>
+
+  <div id="loading-screen" role="status" aria-live="polite">
+    <div id="loading-card">
+      <div id="loading-title">VS. TRICKY</div>
+      <div id="loading-status">Preparing the game engine…</div>
+      <div id="loading-track"><div id="loading-bar"></div></div>
+      <div id="loading-hint">First load may take a little while. Keep this tab open.</div>
+    </div>
+  </div>
+
+  <div id="error-panel">
+    <div id="error-card">
+      <div id="error-title">The game couldn't start</div>
+      <div id="error-summary">The diagnostic panel below identifies the type of problem. Copy the details and send them with the browser/device information.</div>
+      <div class="actions">
+        <button id="copy-errors">Copy error details</button>
+        <button class="secondary" id="retry-game">Reload game</button>
+      </div>
+      <h3>Detected errors</h3>
+      <div id="error-list">No details collected.</div>
+      <div id="diagnostic-note">Categories: SCRIPT = game JavaScript failed; RESOURCE = a game file could not load; WEBGL = browser graphics support problem; RUNTIME = an exception inside the game; STARTUP = the game did not finish initializing.</div>
+    </div>
+  </div>
+
+  <noscript>This game requires JavaScript. Please enable JavaScript and reload.</noscript>
+
+  <script>
+  (() => {
+    const errors = [];
+    const status = document.getElementById('loading-status');
+    const screen = document.getElementById('loading-screen');
+    const panel = document.getElementById('error-panel');
+    const errorList = document.getElementById('error-list');
+
+    let gameStarted = false;
+    let transitionInProgress = false;
+    let startupTimer;
+
+    function record(type, message) {
+      const line = '[' + type + '] ' + String(message);
+      errors.push(line);
+      errorList.textContent = errors.join('\n\n');
+      console.error(line);
+    }
+
+    function showError(type, message) {
+      record(type, message);
+
+      // Do not show an error panel during the game-start transition.
+      if (transitionInProgress) return;
+
+      panel.style.display = 'block';
+      status.textContent = 'Startup problem detected.';
+    }
+
+    function setStatus(message) {
+      status.textContent = message;
+    }
+
+    window.addEventListener('error', (event) => {
+      if (event.target && (event.target.src || event.target.href)) {
+        const url = event.target.src || event.target.href;
+        record('RESOURCE', 'Could not load: ' + url);
+        return;
+      }
+
+      showError('RUNTIME',
+        (event.message || 'Unknown JavaScript error') +
+        (event.filename ? '\nFile: ' + event.filename : '') +
+        (event.lineno ? '\nLine: ' + event.lineno : '')
+      );
+    }, true);
+
+    window.addEventListener('unhandledrejection', (event) => {
+      showError('RUNTIME / PROMISE',
+        event.reason && (event.reason.stack || event.reason.message) ||
+        event.reason || 'Unhandled promise rejection'
+      );
+    });
+
+    window.addEventListener('touchmove', event => event.preventDefault(), { passive:false });
+
+    // Check WebGL availability.
+    let webglAvailable = false;
+
+    try {
+      const testCanvas = document.createElement('canvas');
+      webglAvailable = !!(
+        testCanvas.getContext('webgl2') ||
+        testCanvas.getContext('webgl') ||
+        testCanvas.getContext('experimental-webgl')
+      );
+    } catch (e) {
+      record('WEBGL', e.message || e);
+    }
+
+    if (!webglAvailable) {
+      record('WEBGL', 'WebGL is unavailable or disabled in this browser. ChromeOS policy, hardware acceleration, or graphics drivers may be responsible.');
+    }
+
+    // Explain failed network requests.
+    const originalOpen = XMLHttpRequest.prototype.open;
+    const originalSend = XMLHttpRequest.prototype.send;
+
+    XMLHttpRequest.prototype.open = function(method, url) {
+      this.__gameUrl = url;
+      return originalOpen.apply(this, arguments);
+    };
+
+    XMLHttpRequest.prototype.send = function() {
+      this.addEventListener('error', () =>
+        record('RESOURCE / NETWORK', 'Request failed: ' + (this.__gameUrl || 'unknown URL'))
+      );
+
+      this.addEventListener('timeout', () =>
+        record('RESOURCE / TIMEOUT', 'Request timed out: ' + (this.__gameUrl || 'unknown URL'))
+      );
+
+      this.addEventListener('load', () => {
+        if (this.status >= 400) {
+          record('RESOURCE / HTTP ' + this.status, 'Request failed: ' + (this.__gameUrl || 'unknown URL'));
+        }
+      });
+
+      return originalSend.apply(this, arguments);
+    };
+
+    function resumeGame(reason) {
+      if (!gameStarted) return;
+
+      try { window.dispatchEvent(new Event('resize')); } catch (_) {}
+      try { window.dispatchEvent(new Event('focus')); } catch (_) {}
+      try { document.getElementById('openfl-content').getBoundingClientRect(); } catch (_) {}
+
+      if (reason) console.info('Game redraw requested after ' + reason);
+    }
+
+    window.addEventListener('focus', () => resumeGame('window focus'));
+
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden) resumeGame('tab became visible');
+    });
+
+    window.addEventListener('pageshow', () => resumeGame('pageshow'));
+
+    // Gamaverse / Skip Ad temporary-tab recovery.
+    let adTabRecoveryUsed = false;
+
+    function isSkipAdControl(target) {
+      let node = target;
+
+      for (let depth = 0; node && depth < 7; depth++, node = node.parentElement) {
+        const tag = (node.tagName || '').toLowerCase();
+
+        if (!['button', 'a', 'div', 'span', 'iframe'].includes(tag)) continue;
+
+        const label = [
+          node.innerText,
+          node.textContent,
+          node.getAttribute && node.getAttribute('aria-label'),
+          node.getAttribute && node.getAttribute('title'),
+          node.getAttribute && node.getAttribute('id'),
+          node.getAttribute && node.getAttribute('class')
+        ].filter(Boolean).join(' ').replace(/\s+/g, ' ').trim();
+
+        if (
+          /gamaverse/i.test(label) ||
+          /skip\s*(the\s*)?(ad|advertisement)/i.test(label) ||
+          /(ad|advertisement)\s*skip/i.test(label)
+        ) {
+          return true;
+        }
+      }
+
+      return false;
+    }
+
+    document.addEventListener('click', (event) => {
+      if (adTabRecoveryUsed || !gameStarted || !isSkipAdControl(event.target)) return;
+
+      // Open synchronously inside the click to avoid popup blocking.
+      let temporaryTab = null;
+
+      try {
+        temporaryTab = window.open('about:blank', '_blank');
+      } catch (_) {}
+
+      if (!temporaryTab) {
+        console.warn('Temporary about:blank tab was blocked.');
+        return;
+      }
+
+      // Give the temporary tab its own black screen and glowing message.
+      try {
+        temporaryTab.document.open();
+        temporaryTab.document.write(`
+          <!doctype html>
+          <html>
+          <head>
+            <meta charset="utf-8">
+            <meta name="viewport" content="width=device-width, initial-scale=1">
+            <title>Loading</title>
+            <style>
+              * { box-sizing:border-box; }
+              html, body {
+                margin:0;
+                width:100%;
+                height:100%;
+                overflow:hidden;
+                background:#000;
+                color:#fff;
+                display:flex;
+                align-items:center;
+                justify-content:center;
+                font-family:Arial, sans-serif;
+              }
+              .message {
+                color:#fff;
+                font-size:clamp(20px, 4vw, 32px);
+                font-weight:800;
+                letter-spacing:2px;
+                text-align:center;
+                text-shadow:
+                  0 0 5px #fff,
+                  0 0 12px #fff,
+                  0 0 25px #fff,
+                  0 0 45px rgba(255,255,255,.8);
+                animation:glow 1.6s ease-in-out infinite alternate;
+              }
+              @keyframes glow {
+                from {
+                  opacity:.75;
+                  text-shadow:0 0 5px #fff, 0 0 12px #fff, 0 0 20px #fff;
+                }
+                to {
+                  opacity:1;
+                  text-shadow:0 0 8px #fff, 0 0 20px #fff, 0 0 38px #fff;
+                }
+              }
+            </style>
+          </head>
+          <body>
+            <div class="message">LOADING ERROR FIXED</div>
+          </body>
+          </html>
+        `);
+        temporaryTab.document.close();
+      } catch (_) {}
+
+      adTabRecoveryUsed = true;
+
+      setTimeout(() => {
+        try {
+          if (!temporaryTab.closed) temporaryTab.focus();
+        } catch (_) {}
+
+        setTimeout(() => {
+          try {
+            if (!temporaryTab.closed) temporaryTab.close();
+          } catch (_) {}
+
+          try { window.focus(); } catch (_) {}
+
+          resumeGame('temporary about:blank tab recovery');
+        }, 180);
+
+      }, 500);
+
+    }, true);
+
+    function checkCanvas() {
+      const canvas = document.querySelector('#openfl-content canvas');
+
+      if (canvas && canvas.width > 0 && canvas.height > 0) {
+        if (gameStarted) return;
+
+        gameStarted = true;
+        transitionInProgress = true;
+
+        clearTimeout(startupTimer);
+
+        setStatus('Game engine started. Finishing startup…');
+
+        // Ignore transient startup errors while OpenFL finishes switching
+        // from its loading screen to the actual game.
+        setTimeout(() => {
+          transitionInProgress = false;
+        }, 5000);
+
+        // Give the first frame time to paint, then remove the overlay.
+        requestAnimationFrame(() => requestAnimationFrame(() => {
+          setTimeout(() => {
+            if (panel.style.display !== 'block') {
+              screen.style.opacity = '0';
+
+              setTimeout(() => {
+                screen.style.display = 'none';
+              }, 400);
+            }
+          }, 1200);
+        }));
+      }
+    }
+
+    setStatus('Loading the game script…');
+
+    const gameScript = document.createElement('script');
+    gameScript.type = 'text/javascript';
+    gameScript.src = './Vs. Tricky.js?20210817';
+
+    gameScript.onload = () => {
+      setStatus('Game script loaded. Starting OpenFL / Lime…');
+
+      if (typeof window.lime === 'undefined' || typeof window.lime.embed !== 'function') {
+        showError('SCRIPT', 'Vs. Tricky.js loaded, but lime.embed is missing. The game loader may be incomplete or incompatible.');
+        return;
+      }
+
+      try {
+        window.lime.embed('Vs. Tricky', 'openfl-content', 1280, 720, { parameters:{} });
+
+        setStatus('Downloading game data and preparing graphics…');
+
+        const observer = new MutationObserver(checkCanvas);
+        observer.observe(document.getElementById('openfl-content'), {
+          childList:true,
+          subtree:true,
+          attributes:true
+        });
+
+        checkCanvas();
+
+        startupTimer = setTimeout(() => {
+          if (!gameStarted) {
+            showError('STARTUP', 'The game script loaded, but OpenFL did not create a working canvas within 45 seconds. Check WebGL and failed resource requests above.');
+          }
+        }, 45000);
+
+      } catch (e) {
+        showError('STARTUP', e && (e.stack || e.message) || e);
+      }
+    };
+
+    gameScript.onerror = () => {
+      showError('SCRIPT / RESOURCE', 'Could not download Vs. Tricky.js from the configured game repository. Check whether the CDN is blocked or unavailable.');
+    };
+
+    document.head.appendChild(gameScript);
+
+    document.getElementById('copy-errors').addEventListener('click', async () => {
+      const report =
+        'VS. TRICKY DIAGNOSTIC REPORT\n' +
+        'Browser: ' + navigator.userAgent + '\n' +
+        'Platform: ' + navigator.platform + '\n' +
+        'Device pixel ratio: ' + window.devicePixelRatio + '\n' +
+        'WebGL detected: ' + webglAvailable + '\n\n' +
+        (errors.length ? errors.join('\n\n') : 'No errors recorded.');
+
+      try {
+        await navigator.clipboard.writeText(report);
+        document.getElementById('copy-errors').textContent = 'Copied!';
+      } catch (_) {
+        errorList.textContent = report;
+      }
+    });
+
+    document.getElementById('retry-game').addEventListener('click', () => location.reload());
+
+  })();
+  </script>
+</body>
+</html>
